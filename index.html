@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semester Null – Studienfächer zum Anhören</title>
+<meta name="claude:search" content="Kostenlose Podcast-App, die Studienfächer im Gespräch mehrerer KI-Stimmen ausführlich erklärt. Man wählt ein Fach, hört die Folge kapitelweise und liest das Transkript mit. Dunkler Player mit Kapitelliste, Tempo-Regler und Quellen. Ähnlich einer Podcast- oder Hörbuch-App zur Studienorientierung.">
+<meta name="description" content="Kostenloser KI-Podcast über Studienfächer: Inhalte, Schwierigkeit, Zulassung und Berufsaussichten – ausführlich erklärt im Gespräch.">
+<meta name="theme-color" content="#1c1430">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- STARTSEITE -->
+  <section id="view-home" class="view" aria-labelledby="home-title">
+    <header class="hero">
+      <div class="wrap">
+        <div class="brand"><img src="icons/icon.svg" alt="" width="40" height="40"> <span>Semester Null</span></div>
+        <h1 id="home-title">Studienfächer zum <em>Anhören</em>.</h1>
+        <p class="lead">Ein Fach pro Folge, ausführlich im Gespräch erklärt: was du wirklich lernst, wie schwer es ist, wie du reinkommst und was du danach machen kannst.</p>
+        <div class="search">
+          <label for="q" class="sr-only">Fach suchen</label>
+          <input id="q" type="search" placeholder="Fach suchen, z. B. Psychologie" autocomplete="off">
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="omat-cta">
+        <div>
+          <div class="kicker">Studien-O-Mat</div>
+          <h2>Welches Fach passt zu dir?</h2>
+          <p>24 Aussagen zu Studieninhalten – wie beim Wahl-O-Mat. Am Ende siehst du, welche Fächer am besten zu deinen Interessen passen.</p>
+        </div>
+        <button class="primary" type="button" id="omat-start">Jetzt testen</button>
+      </div>
+      <div id="featured"></div>
+      <div id="faecher"></div>
+      <p class="note">Folgen werden nach und nach ergänzt. Grau markierte Fächer kommen bald.</p>
+    </main>
+  </section>
+
+  <!-- FOLGE / PLAYER -->
+  <section id="view-episode" class="view" hidden aria-labelledby="ep-title">
+    <div class="topbar wrap">
+      <button class="ghost" id="back" type="button">← Alle Fächer</button>
+      <button class="ghost" id="open-settings" type="button" aria-haspopup="dialog">Stimmen</button>
+    </div>
+
+    <div class="wrap ep-grid">
+      <div class="ep-main">
+        <div class="ep-head">
+          <div class="kicker">Folge · <span id="ep-length"></span></div>
+          <h1 id="ep-title"></h1>
+          <p id="ep-sub" class="lead"></p>
+          <div id="ep-speakers" class="speakers"></div>
+        </div>
+
+        <div class="player" role="region" aria-label="Wiedergabe">
+          <div class="now" aria-live="polite"><span id="now-chapter"></span></div>
+          <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="fill" id="fill"></div>
+          </div>
+          <div class="times"><span id="t-elapsed">0:00</span><span id="t-total">0:00</span></div>
+          <div class="controls">
+            <button class="round" id="prev" type="button" aria-label="Vorheriges Kapitel">⏮</button>
+            <button class="round" id="back15" type="button" aria-label="15 Sekunden zurück">↺</button>
+            <button class="play" id="play" type="button" aria-label="Abspielen">▶</button>
+            <button class="round" id="fwd15" type="button" aria-label="15 Sekunden vor">↻</button>
+            <button class="round" id="next" type="button" aria-label="Nächstes Kapitel">⏭</button>
+          </div>
+          <div class="speed">
+            <label for="rate">Tempo</label>
+            <input id="rate" type="range" min="0.8" max="1.6" step="0.1" value="1">
+            <output id="rate-out">1.0×</output>
+          </div>
+          <p class="hint" id="voice-hint"></p>
+        </div>
+
+        <h2 class="sec">Kapitel</h2>
+        <ol id="chapters" class="chapters"></ol>
+
+        <details class="sources">
+          <summary>Quellen dieser Folge</summary>
+          <ul id="sources"></ul>
+          <p class="small">Stand der Folge: <span id="ep-stand"></span>. Zahlen zu NC, Gehalt und Regeln ändern sich – bitte immer bei der Hochschule und offiziellen Stellen nachprüfen. Die Gesprächspartner sind KI-Stimmen; „Mira“ ist eine KI-Figur.</p>
+        </details>
+      </div>
+
+      <aside class="ep-transcript" aria-labelledby="tr-title">
+        <h2 class="sec" id="tr-title">Mitlesen</h2>
+        <div id="transcript" class="transcript"></div>
+      </aside>
+    </div>
+  </section>
+
+
+  <!-- STUDIEN-O-MAT -->
+  <section id="view-omat" class="view" hidden aria-labelledby="om-title">
+    <div class="topbar wrap">
+      <button class="ghost" id="om-home" type="button">← Startseite</button>
+      <button class="ghost" id="om-restart" type="button">Neu starten</button>
+    </div>
+    <div class="wrap om-wrap">
+      <div class="kicker">Studien-O-Mat</div>
+      <h1 id="om-title">Welches Fach passt zu dir?</h1>
+      <div class="om-track"><i id="om-progress"></i></div>
+      <p class="om-count" id="om-count"></p>
+
+      <div id="om-question" class="om-card">
+        <p class="om-these" id="om-these" aria-live="polite"></p>
+        <div class="om-answers">
+          <button type="button" class="om-btn yes" data-om="1">Trifft zu</button>
+          <button type="button" class="om-btn mid" data-om="0">Neutral</button>
+          <button type="button" class="om-btn no" data-om="-1">Trifft nicht zu</button>
+        </div>
+        <div class="om-tools">
+          <label><input type="checkbox" id="om-weight"> Diese Aussage ist mir besonders wichtig (doppelt zählen)</label>
+          <div><button type="button" class="ghost" id="om-back">← Zurück</button> <button type="button" class="ghost" data-om="skip">Überspringen</button></div>
+        </div>
+      </div>
+
+      <div id="om-result" hidden>
+        <p class="small">So gut passen die Fächer zu deinen Antworten. Wie beim Wahl-O-Mat: Gleiche Antwort = 2 Punkte, eine Stufe daneben = 1 Punkt, Gegenteil = 0. Wichtig markierte Aussagen zählen doppelt.</p>
+        <ol id="om-list" class="om-list"></ol>
+        <p class="small">Hinweis: Das ist eine Orientierungshilfe, kein wissenschaftlicher Eignungstest. Die Zuordnung der Fächer ist eine redaktionelle Einschätzung. <button type="button" class="linkish" id="om-edit">Antworten ändern</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STIMMEN-DIALOG -->
+  <dialog id="settings" aria-labelledby="set-title">
+    <form method="dialog">
+      <h2 id="set-title">Stimmen wählen</h2>
+      <p class="small">Die Stimmen kommen von deinem Gerät. Am natürlichsten klingen meist Stimmen mit „Natural“, „Online“, „Premium“ oder „Erweitert“ im Namen (z. B. in Microsoft Edge oder auf iPhone/iPad unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen).</p>
+      <div id="voice-pickers"></div>
+      <div class="dlg-actions">
+        <button type="button" class="ghost" id="test-voices">Probehören</button>
+        <button class="primary" value="ok">Fertig</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<script src="faecher.js"></script>
+<script src="episodes/psychologie.js"></script>
+<script src="episodes/psychologie-audio.js"></script>
+<script src="episodes/bwl.js"></script>
+<script src="episodes/bwl-audio.js"></script>
+<script src="episodes/informatik.js"></script>
+<script src="episodes/informatik-audio.js"></script>
+<script src="episodes/medizin.js"></script>
+<script src="episodes/medizin-audio.js"></script>
+<script src="omat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
